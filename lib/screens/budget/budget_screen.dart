@@ -1,9 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'budget_service.dart';
 
 class BudgetScreen extends StatefulWidget {
-  const BudgetScreen({super.key});
+  final bool showBackButton;
+
+  const BudgetScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   @override
   State<BudgetScreen> createState() => _BudgetScreenState();
@@ -463,6 +467,25 @@ class _BudgetScreenState extends State<BudgetScreen> {
       ),
       child: Row(
         children: [
+          if (widget.showBackButton) ...[
+            IconButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: navy,
+                size: 20,
+              ),
+              tooltip: 'Kembali ke Beranda',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 40,
+                minHeight: 40,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
           Container(
             width: 36,
             height: 36,
@@ -534,8 +557,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
       ),
     );
   }
-
-  // LABEL SIMULASI
+    // LABEL SIMULASI
   Widget _buildSimulationLabel() {
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -874,7 +896,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 children: [
                   Expanded(
                     flex: 5,
-                    child: Text(
+                                        child: Text(
                       item['name'].toString(),
                       style: const TextStyle(
                         color: grey,

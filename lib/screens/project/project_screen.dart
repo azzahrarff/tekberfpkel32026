@@ -10,7 +10,12 @@ import 'project_model.dart';
 import 'project_service.dart';
 
 class ProjectScreen extends StatefulWidget {
-  const ProjectScreen({super.key});
+  final bool showBackButton;
+
+  const ProjectScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   @override
   State<ProjectScreen> createState() => _ProjectScreenState();
@@ -802,10 +807,29 @@ class _ProjectScreenState extends State<ProjectScreen> {
         border: Border(bottom: BorderSide(color: Color(0xFFE4EAF1))),
       ),
       child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
+  children: [
+    if (widget.showBackButton) ...[
+      IconButton(
+        onPressed: () {
+          Navigator.pop(context);
+        },
+        icon: const Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: navy,
+          size: 20,
+        ),
+        tooltip: 'Kembali ke Beranda',
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(
+          minWidth: 40,
+          minHeight: 40,
+        ),
+      ),
+      const SizedBox(width: 6),
+    ],
+    Container(
+      width: 36,
+      height: 36,
             decoration: BoxDecoration(
               color: navy,
               borderRadius: BorderRadius.circular(10),
