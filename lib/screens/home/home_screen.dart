@@ -1057,7 +1057,10 @@ class _HomeScreenState extends State<HomeScreen> {
         _sectionTitle(
           'Ke mana anggaran dialokasikan?',
           'Jelajahi anggaran',
-          () => _open(context, const BudgetScreen()),
+          () => _open(
+            context,
+            const BudgetScreen(showBackButton: true),
+          ),
           'Distribusi anggaran per kategori pada tahun ${_selection?.year ?? '-'}',
         ),
         const SizedBox(height: 22),
@@ -1215,7 +1218,10 @@ class _HomeScreenState extends State<HomeScreen> {
         _sectionTitle(
           'Proyek di sekitar wilayahmu',
           'Lihat semua proyek',
-          () => _open(context, const ProjectScreen()),
+          () => _open(
+            context,
+            const ProjectScreen(showBackButton: true),
+          ),
           'Cuplikan proyek publik di ${_selection?.region.name ?? '-'}',
         ),
         const SizedBox(height: 22),
@@ -1560,7 +1566,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 15),
                 Center(
                   child: GestureDetector(
-                    onTap: () => _open(context, const BudgetScreen()),
+                    onTap: () => _open(
+                      context,
+                      const BudgetScreen(showBackButton: true),
+                    ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
