@@ -12,4 +12,8 @@ class SupabaseService {
 
   // Mengambil ID user yang sedang login.
   static String? get currentUserId => currentUser?.id;
+
+  // Mendengarkan perubahan status autentikasi Supabase.
+  static Stream<AuthState> get authStateChanges =>
+      client.auth.onAuthStateChange;
 }
