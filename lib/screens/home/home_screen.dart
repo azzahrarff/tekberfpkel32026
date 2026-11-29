@@ -382,36 +382,45 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const Spacer(),
-          GestureDetector(
-            onTap: () => _open(context, const NotificationScreen()),
-            child: Stack(
-              children: [
-                const SizedBox(
-                  width: 38,
-                  height: 38,
-                  child: Icon(
-                    Icons.notifications_none_rounded,
-                    size: 22,
-                    color: navy,
-                  ),
-                ),
-                if (_user.hasUnreadNotification)
-                  Positioned(
-                    left: 22,
-                    top: 8,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFC94C4C),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.6),
-                      ),
-                    ),
-                  ),
-              ],
+          
+IconButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const NotificationScreen(),
+      ),
+    );
+  },
+  tooltip: 'Notifikasi',
+  icon: Stack(
+    clipBehavior: Clip.none,
+    children: [
+      const Icon(
+        Icons.notifications_none_rounded,
+        size: 22,
+        color: navy,
+      ),
+      if (_user.hasUnreadNotification)
+        Positioned(
+          right: -2,
+          top: -2,
+          child: Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: const Color(0xFFC94C4C),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white,
+                width: 1.6,
+              ),
             ),
           ),
+        ),
+    ],
+  ),
+),
           const SizedBox(width: 16),
           GestureDetector(
             onTap: () => _open(context, const ProfileScreen()),
