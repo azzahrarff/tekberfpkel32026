@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/services/supabase_service.dart';
-import '../authentication/login_screen.dart';
 import 'notification_screen.dart';
 import 'saved_project_screen.dart';
 
@@ -102,14 +101,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       await SupabaseService.client.auth.signOut();
 
-      if (!mounted) return;
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => const LoginScreen(),
-        ),
-        (route) => false,
-      );
+      // Navigasi ke Login ditangani oleh listener
+      // authStateChanges di main.dart.
     } catch (error) {
       if (!mounted) return;
 
