@@ -8,6 +8,7 @@ import 'project_detail_screen.dart';
 import 'project_filter_screen.dart';
 import 'project_model.dart';
 import 'project_service.dart';
+import '../profile/notification_screen.dart';
 
 class ProjectScreen extends StatefulWidget {
   final bool showBackButton;
@@ -852,22 +853,37 @@ class _ProjectScreenState extends State<ProjectScreen> {
             ),
           ),
           const Spacer(),
-          Stack(
-            children: [
-              const Icon(Icons.notifications_none_rounded,
-                  size: 27, color: navy),
-              Positioned(
-                right: 1,
-                top: 1,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: const BoxDecoration(
-                      color: Colors.red, shape: BoxShape.circle),
-                ),
-              ),
-            ],
+          IconButton(
+  onPressed: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => const NotificationScreen(),
+      ),
+    );
+  },
+  icon: Stack(
+    children: [
+      const Icon(
+        Icons.notifications_none_rounded,
+        size: 27,
+        color: navy,
+      ),
+      Positioned(
+        right: 1,
+        top: 1,
+        child: Container(
+          width: 7,
+          height: 7,
+          decoration: const BoxDecoration(
+            color: Colors.red,
+            shape: BoxShape.circle,
           ),
+        ),
+      ),
+    ],
+  ),
+),
           const SizedBox(width: 18),
           const CircleAvatar(
             radius: 19,
