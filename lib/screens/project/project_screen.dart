@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../profile/notification_screen.dart';
 import 'project_detail_screen.dart';
 import 'project_filter_screen.dart';
 import 'project_model.dart';
 import 'project_service.dart';
-import '../profile/notification_screen.dart';
 
 class ProjectScreen extends StatefulWidget {
   final bool showBackButton;
@@ -181,15 +181,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   Widget _buildBody() {
-    // Mode peta: bagian atas tetap, peta mengisi sisa layar.
+    // Mode peta: seluruh halaman bisa di-scroll, peta punya tinggi tetap
+    // sehingga tidak tertutup oleh bagian lain (sesuai desain Figma).
     if (_mapMode) {
-      return Column(
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 30),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 0),
-            child: _buildTop(),
-          ),
-          Expanded(child: _buildMap()),
+          _buildTop(),
+          _buildMap(),
         ],
       );
     }
@@ -446,8 +445,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label,
-                style: const TextStyle(color: blue, fontSize: 12)),
+            Text(label, style: const TextStyle(color: blue, fontSize: 12)),
             const SizedBox(width: 4),
             const Icon(Icons.close, size: 13, color: blue),
           ],
@@ -457,7 +455,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   // KARTU PROYEK
-  Widget _projectCard(Project p, {bool withImage = true}) {
+  // compact = true dipakai di atas peta: tanpa foto dan tanpa baris
+  // "Diperbarui" supaya tidak menutupi terlalu banyak area peta.
+  Widget _projectCard(
+    Project p, {
+    bool withImage = true,
+    bool compact = false,
+  }) {
     final color = ProjectStatus.color(p.status);
     final fav = _favorites.contains(p.id);
 
@@ -470,11 +474,22 @@ class _ProjectScreenState extends State<ProjectScreen> {
           color: Colors.white,
           border: Border.all(color: border),
           borderRadius: BorderRadius.circular(17),
+          boxShadow: compact
+              ? const [
+                  BoxShadow(
+                    color: Color(0x22000000),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
+                ]
+              : null,
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (withImage &&
+                !compact &&
                 p.imageUrl != null &&
                 p.imageUrl!.isNotEmpty)
               Image.network(
@@ -485,8 +500,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: EdgeInsets.all(compact ? 14 : 18),
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
@@ -524,12 +540,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: compact ? 10 : 14),
                   Text(
                     p.name,
-                    style: const TextStyle(
+                    maxLines: compact ? 2 : null,
+                    overflow: compact ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
                       color: navy,
-                      fontSize: 18,
+                      fontSize: compact ? 16 : 18,
                       height: 1.3,
                     ),
                   ),
@@ -551,7 +569,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: compact ? 12 : 16),
                   Row(
                     children: [
                       _metric(
@@ -570,7 +588,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     ],
                   ),
                   if (p.progress != null) ...[
-                    const SizedBox(height: 12),
+                    SizedBox(height: compact ? 10 : 12),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(5),
                       child: LinearProgressIndicator(
@@ -582,22 +600,24 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFE9EEF3)),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        p.updatedAt == null
-                            ? 'Belum ada pembaruan'
-                            : 'Diperbarui ${formatDate(p.updatedAt!)}',
-                        style: const TextStyle(color: grey, fontSize: 11),
-                      ),
-                      const Icon(Icons.chevron_right,
-                          size: 20, color: grey),
-                    ],
-                  ),
+                  if (!compact) ...[
+                    const SizedBox(height: 14),
+                    const Divider(height: 1, color: Color(0xFFE9EEF3)),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          p.updatedAt == null
+                              ? 'Belum ada pembaruan'
+                              : 'Diperbarui ${formatDate(p.updatedAt!)}',
+                          style: const TextStyle(color: grey, fontSize: 11),
+                        ),
+                        const Icon(Icons.chevron_right,
+                            size: 20, color: grey),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -627,8 +647,15 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   // TAMPILAN PETA
   Widget _buildMap() {
+    // Tinggi peta tetap (bukan sisa layar) agar peta selalu terlihat.
+    final screenHeight = MediaQuery.of(context).size.height;
+    final mapHeight = (screenHeight * 0.62).clamp(460.0, 640.0).toDouble();
+
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: teal));
+      return SizedBox(
+        height: mapHeight,
+        child: const Center(child: CircularProgressIndicator(color: teal)),
+      );
     }
     if (_error != null) return _buildError();
 
@@ -636,21 +663,29 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final points =
         located.map((p) => LatLng(p.latitude!, p.longitude!)).toList();
 
+    // Ketuk area kosong di peta untuk menutup kartu proyek.
+    void onMapTap(TapPosition _, LatLng __) {
+      if (_selected != null) setState(() => _selected = null);
+    }
+
     final options = points.length > 1 && points.toSet().length > 1
         ? MapOptions(
+            onTap: onMapTap,
             initialCameraFit: CameraFit.coordinates(
               coordinates: points,
-              padding: const EdgeInsets.all(70),
+              // Ruang ekstra di bawah supaya pin tidak tertutup kartu.
+              padding: const EdgeInsets.fromLTRB(70, 70, 70, 230),
               maxZoom: 16,
             ),
           )
         : MapOptions(
+            onTap: onMapTap,
             initialCenter: points.isEmpty ? surabaya : points.first,
             initialZoom: points.isEmpty ? 11.5 : 15,
           );
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+    return SizedBox(
+      height: mapHeight,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
         child: Stack(
@@ -716,8 +751,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                             s == ProjectStatus.procurement
                                 ? 'Pengadaan'
                                 : s,
-                            style: const TextStyle(
-                                fontSize: 11, color: navy),
+                            style:
+                                const TextStyle(fontSize: 11, color: navy),
                           ),
                         ],
                       ),
@@ -738,13 +773,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 ),
               ),
 
-            // Kartu proyek terpilih
+            // Kartu proyek terpilih (ringkas, menempel di bawah peta)
             if (_selected != null)
               Positioned(
                 left: 10,
                 right: 10,
                 bottom: 10,
-                child: _projectCard(_selected!, withImage: false),
+                child: _projectCard(
+                  _selected!,
+                  withImage: false,
+                  compact: true,
+                ),
               ),
           ],
         ),
@@ -808,29 +847,27 @@ class _ProjectScreenState extends State<ProjectScreen> {
         border: Border(bottom: BorderSide(color: Color(0xFFE4EAF1))),
       ),
       child: Row(
-  children: [
-    if (widget.showBackButton) ...[
-      IconButton(
-        onPressed: () {
-          Navigator.pop(context);
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios_new_rounded,
-          color: navy,
-          size: 20,
-        ),
-        tooltip: 'Kembali ke Beranda',
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(
-          minWidth: 40,
-          minHeight: 40,
-        ),
-      ),
-      const SizedBox(width: 6),
-    ],
-    Container(
-      width: 36,
-      height: 36,
+        children: [
+          if (widget.showBackButton) ...[
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: navy,
+                size: 20,
+              ),
+              tooltip: 'Kembali ke Beranda',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(
+                minWidth: 40,
+                minHeight: 40,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Container(
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: navy,
               borderRadius: BorderRadius.circular(10),
@@ -854,42 +891,44 @@ class _ProjectScreenState extends State<ProjectScreen> {
           ),
           const Spacer(),
           IconButton(
-  onPressed: () {
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => const NotificationScreen(),
-      ),
-    );
-  },
-  icon: Stack(
-    children: [
-      const Icon(
-        Icons.notifications_none_rounded,
-        size: 27,
-        color: navy,
-      ),
-      Positioned(
-        right: 1,
-        top: 1,
-        child: Container(
-          width: 7,
-          height: 7,
-          decoration: const BoxDecoration(
-            color: Colors.red,
-            shape: BoxShape.circle,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationScreen(),
+                ),
+              );
+            },
+            icon: Stack(
+              children: [
+                const Icon(
+                  Icons.notifications_none_rounded,
+                  size: 27,
+                  color: navy,
+                ),
+                Positioned(
+                  right: 1,
+                  top: 1,
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-    ],
-  ),
-),
           const SizedBox(width: 18),
           const CircleAvatar(
             radius: 19,
             backgroundColor: Color(0xFFDCEAF7),
-            child: Text('AR',
-                style: TextStyle(color: blue, fontWeight: FontWeight.bold)),
+            child: Text(
+              'AR',
+              style: TextStyle(color: blue, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
