@@ -11,14 +11,19 @@ class ProjectStatus {
 
   // Menyamakan nilai status dari database ke label UI.
   static String normalize(String? raw) {
-    final s = (raw ?? '').toLowerCase();
+    final s = (raw ?? '').trim().toLowerCase();
     if (s.contains('selesai') || s.contains('complete') || s.contains('done')) {
       return done;
     }
     if (s.contains('pengadaan') || s.contains('procure') || s.contains('tender')) {
       return procurement;
     }
-    if (s.contains('kerja') || s.contains('progress') || s.contains('ongoing')) {
+    // FIX BUG-001: "pengerjaan" tidak mengandung substring "kerja"
+    // (p-e-n-g-e-r-j-a-a-n), sehingga sebelumnya jatuh ke 'unknown'.
+    if (s.contains('pengerjaan') ||
+        s.contains('kerja') ||
+        s.contains('progress') ||
+        s.contains('ongoing')) {
       return ongoing;
     }
     return unknown;
