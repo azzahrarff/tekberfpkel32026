@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../navigation/bottom_navbar.dart';
 import 'register_screen.dart';
+import 'auth_error_message.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -44,24 +44,19 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (_) => const BottomNavbar(),
-        ),
+        MaterialPageRoute<void>(builder: (_) => const BottomNavbar()),
         (route) => false,
       );
     } on AuthException catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Terjadi kesalahan. Silakan coba lagi.'),
-        ),
+        const SnackBar(content: Text('Terjadi kesalahan. Silakan coba lagi.')),
       );
     } finally {
       if (mounted) {
@@ -146,9 +141,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             if (email.isEmpty) {
                               return 'Email wajib diisi';
                             }
-                            if (!RegExp(
-                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                            ).hasMatch(email)) {
+                            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                .hasMatch(email)) {
                               return 'Format email tidak valid';
                             }
                             return null;
@@ -172,9 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 });
                               },
                               child: Text(
-                                _showPassword
-                                    ? 'Sembunyikan'
-                                    : 'Tampilkan',
+                                _showPassword ? 'Sembunyikan' : 'Tampilkan',
                               ),
                             ),
                           ),
@@ -207,8 +199,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   )
                                 : const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text('Masuk'),
                                       SizedBox(width: 10),
@@ -226,8 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const RegisterScreen(),
+                                    builder: (_) => const RegisterScreen(),
                                   ),
                                 );
                               },
