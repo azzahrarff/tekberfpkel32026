@@ -1,8 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../navigation/bottom_navbar.dart';
+import 'auth_error_message.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -54,22 +54,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final response = await Supabase.instance.client.auth.signUp(
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        data: {
-          'full_name': _nameController.text.trim(),
-        },
+        data: {'full_name': _nameController.text.trim()},
       );
 
       if (!mounted) return;
 
       if (response.session != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Akun berhasil dibuat!')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Akun berhasil dibuat!')));
 
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(
-            builder: (_) => const BottomNavbar(),
-          ),
+          MaterialPageRoute<void>(builder: (_) => const BottomNavbar()),
           (route) => false,
         );
       } else {
@@ -87,16 +83,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on AuthException catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(authErrorMessage(error))));
     } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pendaftaran gagal. Silakan coba lagi.'),
-        ),
+        const SnackBar(content: Text('Pendaftaran gagal. Silakan coba lagi.')),
       );
     } finally {
       if (mounted) {
@@ -105,20 +98,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  InputDecoration _inputDecoration(
-    String hint, {
-    Widget? suffixIcon,
-  }) {
+  InputDecoration _inputDecoration(String hint, {Widget? suffixIcon}) {
     return InputDecoration(
       hintText: hint,
       suffixIcon: suffixIcon,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 16,
-      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
     );
   }
 
@@ -188,9 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           controller: _nameController,
                           textCapitalization: TextCapitalization.words,
                           textInputAction: TextInputAction.next,
-                          decoration: _inputDecoration(
-                            'Masukkan nama lengkap',
-                          ),
+                          decoration: _inputDecoration('Masukkan nama lengkap'),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Nama lengkap wajib diisi';
@@ -212,9 +195,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             if (email.isEmpty) {
                               return 'Email wajib diisi';
                             }
-                            if (!RegExp(
-                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                            ).hasMatch(email)) {
+                            if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                .hasMatch(email)) {
                               return 'Format email tidak valid';
                             }
                             return null;
@@ -236,9 +218,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 });
                               },
                               child: Text(
-                                _showPassword
-                                    ? 'Sembunyikan'
-                                    : 'Tampilkan',
+                                _showPassword ? 'Sembunyikan' : 'Tampilkan',
                               ),
                             ),
                           ),
@@ -264,8 +244,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             suffixIcon: TextButton(
                               onPressed: () {
                                 setState(() {
-                                  _showConfirmPassword =
-                                      !_showConfirmPassword;
+                                  _showConfirmPassword = !_showConfirmPassword;
                                 });
                               },
                               child: Text(
@@ -294,8 +273,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               _agreeToPrivacy = value ?? false;
                             });
                           },
-                          controlAffinity:
-                              ListTileControlAffinity.leading,
+                          controlAffinity: ListTileControlAffinity.leading,
                           contentPadding: EdgeInsets.zero,
                           title: const Text(
                             'Saya menyetujui kebijakan privasi '
@@ -326,8 +304,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ),
                                   )
                                 : const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text('Buat akun'),
                                       SizedBox(width: 10),
